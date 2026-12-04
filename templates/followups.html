@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Follow-ups | SalesCRM</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="layout">
+
+    <aside class="sidebar">
+        <h2>SalesCRM</h2>
+
+        <nav>
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('view_leads') }}">Leads</a>
+            <a href="{{ url_for('lead_pipeline') }}">Lead Pipeline</a>
+            <a href="{{ url_for('contacts') }}">Contacts</a>
+            <a href="{{ url_for('opportunities') }}">Opportunities</a>
+            <a href="{{ url_for('tasks') }}">Tasks</a>
+            <a href="{{ url_for('reports') }}">Reports</a>
+            <a href="{{ url_for('view_followups') }}" class="active">Follow-ups</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            SalesCRM Workspace
+        </div>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h1>Follow-up Reminders</h1>
+                <p>Track upcoming, due today, and overdue customer follow-ups.</p>
+            </div>
+            <div class="topbar-actions">
+                <a href="{{ url_for('view_leads') }}" class="add-btn">
+                    View All Leads
+                </a>
+            </div>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="flash-message {{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endwith %}
+
+        <section class="table-section">
+
+            <div class="section-heading">
+                <h2>Scheduled Follow-ups</h2>
+                <span>{{ followups|length }} Total</span>
+            </div>
+
+            {% if followups %}
+
+                {% for lead in followups %}
+
+                    <div class="lead-card" style="padding: 20px; margin-bottom: 16px;">
+
+                        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 12px;">
+                            <div class="cell-name">
+                                <span class="avatar sm" aria-hidden="true">
+                                    {{ (lead.name or '?')[:1]|upper }}
+                                </span>
+                                <div>
+                                    <strong style="font-size: 16px;">{{ lead.name }}</strong>
+                                    <small style="display: block;">{{ lead.company }}</small>
+                                </div>
+                            </div>
+
+                            {% if lead.next_followup_date < today %}
+                                <span class="status status-lost">
+                                    OVERDUE
+                                </span>
+                            {% elif lead.next_followup_date == today %}
+                                <span class="status status-contacted">
+                                    TODAY
+                                </span>
+                            {% else %}
+                                <span class="status status-converted">
+                                    UPCOMING
+                                </span>
+                            {% endif %}
+                        </div>
+
+                        <div class="info-grid" style="margin-bottom: 14px;">
+                            <div class="info-item">
+                                <small>Email</small>
+                                <strong>{{ lead.email }}</strong>
+                            </div>
+                            <div class="info-item">
+                                <small>Phone</small>
+                                <strong>{{ lead.phone }}</strong>
+                            </div>
+                            <div class="info-item">
+                                <small>Follow-up Date</small>
+                                <strong>{{ lead.next_followup_date }}</strong>
+                            </div>
+                            <div class="info-item">
+                                <small>Follow-up Time</small>
+                                <strong>{{ lead.next_followup_time or "Not specified" }}</strong>
+                            </div>
+                        </div>
+
+                        <form method="POST"
+                              action="{{ url_for('update_followup', lead_id=lead._id) }}"
+                              class="filter-bar"
+                              style="margin-top: 12px; margin-bottom: 0;">
+
+                            <div style="flex: 1; min-width: 180px;">
+                                <label style="margin: 0 0 6px; font-size: 12px; color: var(--muted);">Reschedule Date</label>
+                                <input type="date"
+                                       name="next_followup_date"
+                                       value="{{ lead.next_followup_date or '' }}">
+                            </div>
+
+                            <div style="flex: 1; min-width: 160px;">
+                                <label style="margin: 0 0 6px; font-size: 12px; color: var(--muted);">Reschedule Time</label>
+                                <input type="time"
+                                       name="next_followup_time"
+                                       value="{{ lead.next_followup_time or '' }}">
+                            </div>
+
+                            <div class="row-actions" style="align-self: flex-end; margin-bottom: 5px;">
+                                <button type="submit" class="edit-btn" style="padding: 11px 16px;">
+                                    Update Follow-up
+                                </button>
+
+                                <a href="{{ url_for('lead_followup_history', lead_id=lead._id) }}"
+                                   class="edit-btn"
+                                   style="padding: 11px 16px;">
+                                    View Follow-up History
+                                </a>
+                            </div>
+
+                        </form>
+
+                    </div>
+
+                {% endfor %}
+
+            {% else %}
+
+                <div style="text-align: center; padding: 36px 16px;">
+                    <p style="color: var(--text); font-weight: 600; margin-bottom: 6px;">
+                        No scheduled follow-ups yet
+                    </p>
+                    <p style="color: var(--muted); font-size: 14px; margin-bottom: 16px;">
+                        Follow-up dates and times set on leads will appear here automatically.
+                    </p>
+                    <a href="{{ url_for('view_leads') }}" class="add-btn">
+                        Go to Leads
+                    </a>
+                </div>
+
+            {% endif %}
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>

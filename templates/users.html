@@ -1,0 +1,179 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>User Management | SalesCRM</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="layout">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+
+        <h2>SalesCRM</h2>
+
+        <nav>
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('view_leads') }}">Leads</a>
+            <a href="{{ url_for('contacts') }}">Contacts</a>
+            <a href="{{ url_for('opportunities') }}">Opportunities</a>
+            <a href="{{ url_for('tasks') }}">Tasks</a>
+            <a href="{{ url_for('reports') }}">Reports</a>
+            <a href="{{ url_for('view_users') }}" class="active">User Management</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            Python CRM Project
+        </div>
+
+    </aside>
+
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <header class="topbar">
+
+            <div>
+                <h1>User Management</h1>
+                <p>View and manage registered CRM users.</p>
+            </div>
+
+        </header>
+
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="flash-message">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endwith %}
+
+
+        <!-- User Table -->
+        <section class="table-section">
+
+            <div class="section-heading">
+
+                <h2>Registered Users</h2>
+
+                <span>{{ users|length }} Total Users</span>
+
+            </div>
+
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Username</th>
+                        <th>Role</th>
+                        <th>Account ID</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+
+                <tbody>
+
+                    {% for user in users %}
+
+                    <tr>
+
+                        <td>
+    {% if user.role == "Salesperson" %}
+        <a href="{{ url_for('salesperson_workspace', user_id=user._id) }}">
+            {{ user.username }}
+        </a>
+    {% else %}
+        {{ user.username }}
+    {% endif %}
+</td>
+
+                        <td>
+                            <span class="status">
+                                {{ user.role }}
+                            </span>
+                        </td>
+
+                        <td>{{ user._id }}</td>
+
+                        <td>
+                            {% if user.get("is_active", True) %}
+                                <span class="status">Active</span>
+                            {% else %}
+                                <span class="status">Inactive</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+
+                            {% if user.role == "Salesperson" %}
+
+                                <form
+                                    action="{{ url_for('toggle_user_status', user_id=user._id) }}"
+                                    method="POST"
+                                    style="display:inline;"
+                                    onsubmit="return confirm('Are you sure you want to change this account status?');">
+
+                                    {% if user.get("is_active", True) %}
+
+                                        <button type="submit"
+                                                class="delete-btn">
+                                            Deactivate
+                                        </button>
+
+                                    {% else %}
+
+                                        <button type="submit"
+                                                class="edit-btn">
+                                            Activate
+                                        </button>
+
+                                    {% endif %}
+
+                                </form>
+
+                            {% else %}
+
+                                <span>Admin Account</span>
+
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="5">
+                            No registered users found.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>

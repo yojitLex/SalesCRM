@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Contact | SalesCRM</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+<div class="layout">
+
+    <aside class="sidebar">
+        <h2>SalesCRM</h2>
+
+        <nav>
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('view_leads') }}">Leads</a>
+            <a href="{{ url_for('contacts') }}" class="active">Contacts</a>
+            <a href="{{ url_for('opportunities') }}">Opportunities</a>
+            <a href="{{ url_for('tasks') }}">Tasks</a>
+            <a href="{{ url_for('reports') }}">Reports</a>
+            {% if current_user.role == "Admin" %}
+                <a href="{{ url_for('view_users') }}">User Management</a>
+            {% endif %}
+        </nav>
+
+        <div class="sidebar-bottom">
+            SalesCRM Workspace
+        </div>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h1>Add New Contact</h1>
+                <p>Create a customer contact profile and link company details.</p>
+            </div>
+            <div class="topbar-actions">
+                <a href="{{ url_for('contacts') }}" class="edit-btn" style="padding: 11px 18px; border-radius: 23px;">
+                    &larr; Back to Contacts
+                </a>
+            </div>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="flash-message {{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endwith %}
+
+        <section class="table-section">
+
+            <div class="section-heading">
+                <h2>Contact Information</h2>
+                <span>All fields required</span>
+            </div>
+
+            <form action="{{ url_for('add_contact') }}" method="POST">
+
+                <label for="contact-name">Full Name</label>
+                <input id="contact-name" type="text" name="name"
+                       placeholder="e.g., Priya Nair" required>
+
+                <label for="contact-email">Email</label>
+                <input id="contact-email" type="email" name="email"
+                       placeholder="e.g., priya.nair@company.com" required>
+
+                <label for="contact-phone">Phone Number</label>
+                <input id="contact-phone" type="text" name="phone"
+                       placeholder="e.g., +91 98765 43210" required>
+
+                <label for="contact-company">Company</label>
+                <input id="contact-company" type="text" name="company"
+                       placeholder="e.g., Northstar Logistics" required>
+
+                <div class="row-actions" style="margin-top: 26px; gap: 14px;">
+                    <button type="submit" class="add-btn" style="margin-top: 0;">
+                        Save Contact
+                    </button>
+
+                    <a href="{{ url_for('contacts') }}" class="edit-btn" style="padding: 12px 20px; border-radius: 23px;">
+                        Cancel
+                    </a>
+                </div>
+
+            </form>
+
+        </section>
+
+    </main>
+</div>
+</body>
+</html>

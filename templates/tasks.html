@@ -1,0 +1,75 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Tasks | SalesCRM</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="container">
+    <aside class="sidebar">
+        <h2>SalesCRM</h2>
+        <nav>
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('view_leads') }}">Leads</a>
+            <a href="{{ url_for('contacts') }}">Contacts</a>
+            <a href="{{ url_for('opportunities') }}">Opportunities</a>
+            <a href="{{ url_for('tasks') }}" class="active">Tasks</a>
+            <a href="{{ url_for('reports') }}">Reports</a>
+            {% if current_user.role == "Admin" %}
+    <a href="{{ url_for('view_users') }}">User Management</a>
+{% endif %}
+        </nav>
+    </aside>
+
+    <main class="main-content">
+       <div class="section-heading">
+    <div>
+        <h1>Tasks & Follow-ups</h1>
+        <p>Manage your daily activities and customer follow-ups.</p>
+    </div>
+
+    <a href="{{ url_for('add_task') }}" class="add-btn">
+        + Add New Task
+    </a>
+</div>
+        <table>
+            <thead>
+                <tr>
+                    <th>Task</th>
+                    <th>Related To</th>
+                    <th>Due Date</th>
+                    <th>Priority</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for task in tasks %}
+                <tr>
+                    <td>{{ task.title }}</td>
+                    <td>{{ task.related_to or '-' }}</td>
+                    <td>{{ task.due_date }}</td>
+                    <td>{{ task.priority }}</td>
+                    <td>{{ task.status }}</td>
+                    <td>
+                        <a href="{{ url_for('edit_task', task_id=task._id) }}" class="edit-btn">Edit</a>
+                        <form action="{{ url_for('delete_task', task_id=task._id) }}" method="POST" style="display:inline;">
+                            <button type="submit" class="delete-btn" onclick="return confirm('Delete this task?')">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6">No tasks added yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </main>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Contacts | SalesCRM</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="layout">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+
+        <h2>SalesCRM</h2>
+
+        <nav>
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+
+            <a href="{{ url_for('view_leads') }}">Leads</a>
+
+            <a href="{{ url_for('contacts') }}" class="active">Contacts</a>
+
+            <a href="{{ url_for('opportunities') }}">Opportunities</a>
+            <a href="{{ url_for('tasks') }}">Tasks</a>
+            <a href="{{ url_for('reports') }}">Reports</a>
+            {% if current_user.role == "Admin" %}
+                <a href="{{ url_for('view_users') }}">User Management</a>
+            {% endif %}
+        </nav>
+
+        <div class="sidebar-bottom">
+            SalesCRM Workspace
+        </div>
+
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <header class="topbar">
+
+            <div>
+                <h1>Contacts</h1>
+                <p>Manage customer directory records, companies, and direct outreach.</p>
+            </div>
+
+            <div class="topbar-actions">
+
+                <a href="{{ url_for('view_notifications') }}"
+                   class="bell"
+                   aria-label="Notifications">
+
+                    🔔
+
+                    {% if unread_notifications_count > 0 %}
+                        <span class="badge">
+                            {{ unread_notifications_count }}
+                        </span>
+                    {% endif %}
+
+                </a>
+
+                <a href="{{ url_for('add_contact') }}" class="add-btn">
+                    + Add Contact
+                </a>
+
+            </div>
+
+        </header>
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="flash-message {{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endwith %}
+
+        <!-- Contacts Table -->
+        <section class="table-section">
+
+            <div class="section-heading">
+
+                <h2>Customer Contacts</h2>
+
+                <span>{{ contacts|length }} Total Contacts</span>
+
+            </div>
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Company</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for contact in contacts %}
+
+                    <tr>
+
+                        <td>
+                            <div class="cell-name">
+                                <span class="avatar sm" aria-hidden="true">
+                                    {{ (contact.name or '?')[:1]|upper }}
+                                </span>
+                                <strong>{{ contact.name }}</strong>
+                            </div>
+                        </td>
+
+                        <td>{{ contact.email }}</td>
+
+                        <td>{{ contact.phone }}</td>
+
+                        <td>
+                            <span class="status">{{ contact.company }}</span>
+                        </td>
+
+                        <td>
+                            <div class="row-actions">
+                                <a href="{{ url_for('edit_contact', contact_id=contact._id) }}"
+                                   class="edit-btn">
+                                    Edit
+                                </a>
+
+                                <form action="{{ url_for('delete_contact', contact_id=contact._id) }}"
+                                      method="POST"
+                                      onsubmit="return confirm('Are you sure you want to delete this contact?');">
+
+                                    <button type="submit" class="delete-btn">
+                                        Delete
+                                    </button>
+
+                                </form>
+                            </div>
+                        </td>
+
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="5" style="text-align: center; padding: 36px 16px;">
+                            <p style="color: var(--text); font-weight: 600; margin-bottom: 6px;">
+                                No contacts found yet
+                            </p>
+                            <p style="color: var(--muted); font-size: 14px; margin-bottom: 16px;">
+                                Add your first customer contact to start building your directory.
+                            </p>
+                            <a href="{{ url_for('add_contact') }}" class="add-btn">
+                                + Add Your First Contact
+                            </a>
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#070816">
+    <title>Register | SalesCRM</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="auth">
+    <div class="auth-wrap">
+        <div class="form-container">
+            <div class="auth-brand">SalesCRM</div>
+            <h1>Create Account</h1>
+            <p>Register for SalesCRM</p>
+
+            {% with messages = get_flashed_messages() %}
+                {% for message in messages %}
+                    <div class="flash">{{ message }}</div>
+                {% endfor %}
+            {% endwith %}
+
+            <form method="POST" action="{{ url_for('register') }}">
+                <label>Username</label>
+                <input type="text" name="username" autocomplete="username" required>
+
+                <label>Password</label>
+                <input type="password" name="password" minlength="8" autocomplete="new-password" required>
+
+                <button type="submit" class="add-btn">Register</button>
+            </form>
+
+            <p>Already have an account?
+                <a href="{{ url_for('login') }}">Login here</a>
+            </p>
+        </div>
+    </div>
+</body>
+</html>

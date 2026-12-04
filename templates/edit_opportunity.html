@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Opportunity | SalesCRM</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+<div class="layout">
+
+    <aside class="sidebar">
+        <h2>SalesCRM</h2>
+
+        <nav>
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('view_leads') }}">Leads</a>
+            <a href="{{ url_for('contacts') }}">Contacts</a>
+            <a href="{{ url_for('opportunities') }}" class="active">Opportunities</a>
+            <a href="{{ url_for('tasks') }}">Tasks</a>
+            <a href="{{ url_for('reports') }}">Reports</a>
+            {% if current_user.role == "Admin" %}
+                <a href="{{ url_for('view_users') }}">User Management</a>
+            {% endif %}
+        </nav>
+
+        <div class="sidebar-bottom">SalesCRM Workspace</div>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h1>Edit Opportunity</h1>
+                <p>Update deal amount, stage progression, and expected close date.</p>
+            </div>
+            <div class="topbar-actions">
+                <a href="{{ url_for('opportunities') }}" class="edit-btn" style="padding: 11px 18px; border-radius: 23px;">
+                    &larr; Back to Opportunities
+                </a>
+            </div>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="flash-message {{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endwith %}
+
+        <section class="table-section">
+
+            <div class="section-heading">
+                <h2>Deal Details</h2>
+                <span class="status">{{ opportunity.stage }}</span>
+            </div>
+
+            <form method="POST">
+
+                <label for="edit-opp-name">Opportunity Name</label>
+                <input id="edit-opp-name" type="text" name="name"
+                       value="{{ opportunity.name }}" required>
+
+                <label for="edit-opp-company">Company</label>
+                <input id="edit-opp-company" type="text" name="company"
+                       value="{{ opportunity.company }}" required>
+
+                <label for="edit-opp-amount">Deal Amount (₹)</label>
+                <input id="edit-opp-amount" type="number" name="amount"
+                       value="{{ opportunity.amount }}"
+                       min="0" step="0.01" required>
+
+                <label for="edit-opp-stage">Sales Stage</label>
+                <select id="edit-opp-stage" name="stage" required>
+                    <option value="Prospecting" {% if opportunity.stage == "Prospecting" %}selected{% endif %}>Prospecting</option>
+                    <option value="Qualification" {% if opportunity.stage == "Qualification" %}selected{% endif %}>Qualification</option>
+                    <option value="Proposal" {% if opportunity.stage == "Proposal" %}selected{% endif %}>Proposal</option>
+                    <option value="Negotiation" {% if opportunity.stage == "Negotiation" %}selected{% endif %}>Negotiation</option>
+                    <option value="Closed Won" {% if opportunity.stage == "Closed Won" %}selected{% endif %}>Closed Won</option>
+                    <option value="Closed Lost" {% if opportunity.stage == "Closed Lost" %}selected{% endif %}>Closed Lost</option>
+                </select>
+
+                <label for="edit-opp-close-date">Expected Close Date</label>
+                <input id="edit-opp-close-date" type="date" name="close_date"
+                       value="{{ opportunity.close_date }}" required>
+
+                <div class="row-actions" style="margin-top: 26px; gap: 14px;">
+                    <button type="submit" class="add-btn" style="margin-top: 0;">
+                        Update Opportunity
+                    </button>
+
+                    <a href="{{ url_for('opportunities') }}" class="edit-btn" style="padding: 12px 20px; border-radius: 23px;">
+                        Cancel
+                    </a>
+                </div>
+
+            </form>
+
+        </section>
+    </main>
+</div>
+</body>
+</html>

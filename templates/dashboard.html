@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#070816">
+    <title>CRM Lead Management | SalesCRM</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="layout">
+
+    <aside class="sidebar">
+        <h2>SalesCRM</h2>
+
+        <nav>
+            <a class="active" href="/">Dashboard</a>
+            <a href="{{ url_for('view_leads') }}">Leads</a>
+            <a href="{{ url_for('contacts') }}">Contacts</a>
+            <a href="{{ url_for('opportunities') }}">Opportunities</a>
+            <a href="{{ url_for('tasks') }}">Tasks</a>
+            <a href="{{ url_for('reports') }}">Reports</a>
+            <a href="{{ url_for('view_followups') }}">Follow-ups</a>
+
+            {% if current_user.role == "Admin" %}
+                <a href="{{ url_for('view_users') }}">User Management</a>
+            {% endif %}
+        </nav>
+
+        <div class="sidebar-bottom">
+            SalesCRM Workspace
+        </div>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h1>Dashboard</h1>
+                <p>Welcome back! Here's your live sales pipeline and lead overview.</p>
+            </div>
+
+            <div class="topbar-actions">
+                <label class="search">
+                    <span aria-hidden="true">&#9906;</span>
+                    <input type="search" id="tableSearch" placeholder="Search recent leads" aria-label="Search recent leads">
+                </label>
+
+                <a class="bell" href="{{ url_for('view_notifications') }}" aria-label="Notifications">
+                    🔔
+                    {% if unread_notifications_count > 0 %}
+                        <span class="badge">{{ unread_notifications_count }}</span>
+                    {% endif %}
+                </a>
+
+                <div class="user-chip">
+                    <span class="avatar">{{ (current_user.username or '?')[:1]|upper }}</span>
+                    <div>
+                        <strong>{{ current_user.username }}</strong>
+                        <small>{{ current_user.role }}</small>
+                    </div>
+                </div>
+
+                <a class="logout-btn" href="{{ url_for('logout') }}">Logout</a>
+
+                <button class="add-btn" onclick="window.location.href='/add-lead'">
+                    + Add Lead
+                </button>
+            </div>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="flash {{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <section class="stats">
+
+            <div class="stat-card">
+                <div class="stat-icon">&#9678;</div>
+                <p>Total Leads</p>
+                <h2 data-count="{{ total_leads }}">{{ total_leads }}</h2>
+                <span>All customer leads</span>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">+</div>
+                <p>New Leads</p>
+                <h2 data-count="{{ new_leads }}">{{ new_leads }}</h2>
+                <span>Recently added</span>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">&#10003;</div>
+                <p>Converted Leads</p>
+                <h2 data-count="{{ converted_leads }}">{{ converted_leads }}</h2>
+                <span>Successful conversions</span>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">&times;</div>
+                <p>Lost Leads</p>
+                <h2 data-count="{{ lost_leads }}">{{ lost_leads }}</h2>
+                <span>Unsuccessful leads</span>
+            </div>
+
+        </section>
+
+        {% set t = total_leads if total_leads else 1 %}
+        {% set p_new = new_leads / t * 100 %}
+        {% set p_conv = converted_leads / t * 100 %}
+        {% set p_lost = lost_leads / t * 100 %}
+        {% set p_other = 100 - p_new - p_conv - p_lost %}
+
+        <div class="dash-grid">
+
+            <section class="table-section">
+                <div class="section-heading">
+                    <h2>Recent Leads</h2>
+                    <span>{{ leads|length }} Shown</span>
+                </div>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Company</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for lead in leads %}
+                        <tr data-row>
+                            <td>
+                                <div class="cell-name">
+                                    <span class="avatar sm">{{ (lead.name or '?')[:1]|upper }}</span>
+                                    <strong>{{ lead.name }}</strong>
+                                </div>
+                            </td>
+                            <td>{{ lead.email }}</td>
+                            <td>{{ lead.company }}</td>
+                            <td>
+                                <span class="status status-{{ (lead.status or '')|lower }}">{{ lead.status }}</span>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="4" style="text-align: center; padding: 36px 16px;">
+                                <p style="color: var(--text); font-weight: 600; margin-bottom: 6px;">
+                                    No leads added yet
+                                </p>
+                                <p style="color: var(--muted); font-size: 14px; margin-bottom: 16px;">
+                                    Start capturing prospects to track conversions and follow-ups.
+                                </p>
+                                <button class="add-btn" onclick="window.location.href='/add-lead'">
+                                    + Add Your First Lead
+                                </button>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </section>
+
+            <aside class="panel">
+                <div class="section-heading">
+                    <h2>Lead Status</h2>
+                    <span>All leads</span>
+                </div>
+
+                <div class="donut{% if not total_leads %} empty{% endif %}"
+                     style="--a: {{ '%.1f'|format(p_new) }}%;
+                            --b: {{ '%.1f'|format(p_new + p_other) }}%;
+                            --c: {{ '%.1f'|format(p_new + p_other + p_conv) }}%;">
+                    <div>
+                        <strong>{{ total_leads }}</strong>
+                        Total
+                    </div>
+                </div>
+
+                <ul class="legend">
+                    <li style="--dot: var(--a2)">New <b>{{ new_leads }}</b></li>
+                    <li style="--dot: var(--warn)">In progress <b>{{ total_leads - new_leads - converted_leads - lost_leads }}</b></li>
+                    <li style="--dot: var(--ok)">Converted <b>{{ converted_leads }}</b></li>
+                    <li style="--dot: var(--bad)">Lost <b>{{ lost_leads }}</b></li>
+                </ul>
+            </aside>
+
+        </div>
+
+    </main>
+
+</div>
+
+<script>
+    // Count-up on the stat numbers (values come from Jinja, unchanged)
+    document.querySelectorAll('[data-count]').forEach(function (el) {
+        var end = parseInt(el.dataset.count, 10) || 0;
+        if (!end || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        var start = performance.now(), dur = 900;
+        (function tick(now) {
+            var p = Math.min((now - start) / dur, 1);
+            el.textContent = Math.round(end * (1 - Math.pow(1 - p, 3)));
+            if (p < 1) requestAnimationFrame(tick);
+        })(start);
+    });
+
+    // Client-side filter for the Recent Leads table
+    var q = document.getElementById('tableSearch');
+    if (q) q.addEventListener('input', function () {
+        var v = q.value.toLowerCase();
+        document.querySelectorAll('tbody tr[data-row]').forEach(function (r) {
+            r.style.display = r.textContent.toLowerCase().indexOf(v) > -1 ? '' : 'none';
+        });
+    });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#070816">
+    <title>Follow-up History | SalesCRM</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="layout">
+    <aside class="sidebar">
+        <h2>SalesCRM</h2>
+        <nav>
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a class="active" href="{{ url_for('view_leads') }}">Leads</a>
+            <a href="{{ url_for('contacts') }}">Contacts</a>
+            <a href="{{ url_for('opportunities') }}">Opportunities</a>
+            <a href="{{ url_for('tasks') }}">Tasks</a>
+            {% if current_user.role == "Admin" %}
+                <a href="{{ url_for('reports') }}">Reports</a>
+                <a href="{{ url_for('view_users') }}">User Management</a>
+            {% endif %}
+        </nav>
+        <div class="sidebar-bottom">
+            Python CRM Project
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="topbar">
+            <div>
+                <h1>Follow-up History</h1>
+                <p>{{ lead.name }} — {{ lead.company }}</p>
+            </div>
+            <a href="{{ url_for('salesperson_workspace', user_id=lead.assigned_to) }}"
+               class="add-btn">
+                Back to Workspace
+            </a>
+        </header>
+
+        <section class="table-section">
+            <div class="section-heading">
+                <h2>Lead Information</h2>
+                <span class="status status-{{ (lead.status or '')|lower }}">{{ lead.status }}</span>
+            </div>
+            <div class="info-grid">
+                <div class="info-item"><small>Customer</small><strong>{{ lead.name }}</strong></div>
+                <div class="info-item"><small>Email</small><strong>{{ lead.email }}</strong></div>
+                <div class="info-item"><small>Phone</small><strong>{{ lead.phone }}</strong></div>
+                <div class="info-item"><small>Company</small><strong>{{ lead.company }}</strong></div>
+            </div>
+        </section>
+
+        <section class="table-section">
+            <div class="section-heading">
+                <h2>Follow-up Timeline</h2>
+                <span>{{ activities|length }} activities</span>
+            </div>
+
+            {% if activities %}
+                <div class="timeline">
+                    {% for activity in activities %}
+                    <div class="timeline-item">
+                        <span class="type-tag">{{ activity.activity_type }}</span>
+                        <p>{{ activity.description }}</p>
+                        <small class="meta">
+                            Added by {{ activity.created_by }}
+                            {% if activity.created_at %}
+                                | {{ activity.created_at.strftime("%d %b %Y, %I:%M %p") }}
+                            {% endif %}
+                        </small>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p>No follow-up activities recorded yet.</p>
+            {% endif %}
+        </section>
+
+        <section class="table-section">
+            <div class="section-heading">
+                <h2>Team Comments</h2>
+                <span>{{ comments|length }} comments</span>
+            </div>
+
+            {% if comments %}
+                {% for comment in comments %}
+                <div class="comment">
+                    <div class="comment-head">
+                        <span class="avatar sm">{{ (comment.author or '?')[:1]|upper }}</span>
+                        <strong>{{ comment.author }}</strong>
+                        <small class="meta">
+                            {% if comment.created_at %}
+                                {{ comment.created_at.strftime("%d %b %Y, %I:%M %p") }}
+                            {% endif %}
+                        </small>
+                    </div>
+
+                    <p>{{ comment.message }}</p>
+
+                    <div class="comment-actions">
+
+                        <!-- Like Button -->
+                        <form method="POST"
+                              action="{{ url_for('toggle_comment_like', comment_id=comment._id) }}">
+                            {% if current_user.id in comment.get('likes', []) %}
+                                <button type="submit" class="edit-btn">❤️ Liked</button>
+                            {% else %}
+                                <button type="submit" class="edit-btn">🤍 Like</button>
+                            {% endif %}
+                        </form>
+
+                        <span class="like-count">{{ comment.get('likes', [])|length }} likes</span>
+
+                        <!-- Delete Comment: Author or Admin -->
+                        {% if current_user.role == "Admin" or comment.get('author_id') == current_user.id %}
+                        <form method="POST"
+                              action="{{ url_for('delete_comment', comment_id=comment._id) }}"
+                              onsubmit="return confirm('Are you sure you want to delete this comment?');">
+                            <button type="submit" class="delete-btn">Delete</button>
+                        </form>
+                        {% endif %}
+
+                        <!-- Edit Comment: Only author -->
+                        {% if comment.get('author_id') == current_user.id %}
+                        <details class="edit-box">
+                            <summary>Edit comment</summary>
+                            <form method="POST"
+                                  action="{{ url_for('edit_comment', comment_id=comment._id) }}">
+                                <textarea name="message" rows="2" required>{{ comment.message }}</textarea>
+                                <button type="submit" class="edit-btn">Save Edit</button>
+                            </form>
+                        </details>
+                        {% endif %}
+
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p>No team comments yet.</p>
+            {% endif %}
+
+            <form class="add-comment"
+                  method="POST"
+                  action="{{ url_for('add_lead_comment', lead_id=lead._id) }}">
+
+                <label for="message">Add a team comment</label>
+
+                <textarea
+                    id="message"
+                    name="message"
+                    rows="4"
+                    placeholder="Write an update or instruction for the team..."
+                    required></textarea>
+
+                <button type="submit" class="add-btn">Post Comment</button>
+            </form>
+        </section>
+    </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,117 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notifications | SalesCRM</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="layout">
+
+    <aside class="sidebar">
+        <h2>SalesCRM</h2>
+
+        <nav>
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('view_leads') }}">Leads</a>
+            <a href="{{ url_for('contacts') }}">Contacts</a>
+            <a href="{{ url_for('opportunities') }}">Opportunities</a>
+            <a href="{{ url_for('tasks') }}">Tasks</a>
+
+            {% if current_user.role == "Admin" %}
+                <a href="{{ url_for('reports') }}">Reports</a>
+                <a href="{{ url_for('view_users') }}">User Management</a>
+            {% endif %}
+
+            <a href="{{ url_for('view_notifications') }}"
+               class="active">Notifications</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            Python CRM Project
+        </div>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h1>Notifications</h1>
+                <p>You have {{ unread_count }} unread notifications.</p>
+            </div>
+        </header>
+
+        <section class="table-section">
+
+            <div class="section-heading">
+                <h2>Your Notifications</h2>
+                <span>{{ notifications|length }} Total</span>
+            </div>
+
+            {% if notifications %}
+
+                {% for notification in notifications %}
+
+                    <div style="padding: 15px;
+                                margin-bottom: 12px;
+                                border-bottom: 1px solid #eee;
+                                background: {% if not notification.is_read %}#f0f7ff{% else %}white{% endif %};">
+
+                        <strong>
+                            {% if not notification.is_read %}
+                                <span style="color: #2563eb;">● NEW</span>
+                            {% endif %}
+                            {{ notification.message }}
+                        </strong>
+
+                        <p>
+                            {% if notification.created_at %}
+                                {{ notification.created_at.strftime("%d %b %Y, %I:%M %p") }}
+                            {% endif %}
+                        </p>
+
+                        <<a href="{{ url_for('lead_followup_history', lead_id=notification.lead_id) }}"
+   class="edit-btn">
+    View Lead
+</a>
+
+{% if not notification.is_read %}
+    <form method="POST"
+          action="{{ url_for('mark_notification_read', notification_id=notification._id) }}"
+          style="display: inline;">
+
+        <button type="submit" class="add-btn">
+            Mark as Read
+        </button>
+
+    </form>
+{% else %}
+    <span style="color: green; margin-left: 10px;">
+        Read
+    </span>
+{% endif %}
+
+                    </div>
+
+                {% endfor %}
+
+            {% else %}
+
+                <p>No notifications yet.</p>
+
+            {% endif %}
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>

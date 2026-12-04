@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Task | SalesCRM</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="layout">
+    <aside class="sidebar">
+        <h2>SalesCRM</h2>
+        <nav>
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('view_leads') }}">Leads</a>
+            <a href="{{ url_for('contacts') }}">Contacts</a>
+            <a href="{{ url_for('opportunities') }}">Opportunities</a>
+            <a href="{{ url_for('tasks') }}" class="active">Tasks</a>
+            <a href="{{ url_for('reports') }}">Reports</a>
+            {% if current_user.role == "Admin" %}
+                <a href="{{ url_for('view_users') }}">User Management</a>
+            {% endif %}
+        </nav>
+        <div class="sidebar-bottom">
+            SalesCRM Workspace
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="topbar">
+            <div>
+                <h1>Edit Task</h1>
+                <p>Update task schedule, priority level, and completion status.</p>
+            </div>
+            <div class="topbar-actions">
+                <a href="{{ url_for('tasks') }}" class="edit-btn" style="padding: 11px 18px; border-radius: 23px;">
+                    &larr; Back to Tasks
+                </a>
+            </div>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="flash-message {{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endwith %}
+
+        <section class="table-section">
+            <div class="section-heading">
+                <h2>Task Configuration</h2>
+                <span class="status">{{ task.status }}</span>
+            </div>
+
+            <form method="POST">
+
+                <label for="edit-task-title">Task Title</label>
+                <input id="edit-task-title" type="text" name="title"
+                       value="{{ task.title }}" required>
+
+                <label for="edit-task-description">Description</label>
+                <textarea id="edit-task-description" name="description">{{ task.description }}</textarea>
+
+                <label for="edit-task-related-to">Related To</label>
+                <input id="edit-task-related-to" type="text" name="related_to"
+                       value="{{ task.related_to }}">
+
+                <label for="edit-task-due-date">Due Date</label>
+                <input id="edit-task-due-date" type="date" name="due_date"
+                       value="{{ task.due_date }}" required>
+
+                <label for="edit-task-priority">Priority</label>
+                <select id="edit-task-priority" name="priority">
+                    <option value="Low" {% if task.priority == "Low" %}selected{% endif %}>Low</option>
+                    <option value="Medium" {% if task.priority == "Medium" %}selected{% endif %}>Medium</option>
+                    <option value="High" {% if task.priority == "High" %}selected{% endif %}>High</option>
+                </select>
+
+                <label for="edit-task-status">Status</label>
+                <select id="edit-task-status" name="status">
+                    <option value="Pending" {% if task.status == "Pending" %}selected{% endif %}>Pending</option>
+                    <option value="In Progress" {% if task.status == "In Progress" %}selected{% endif %}>In Progress</option>
+                    <option value="Completed" {% if task.status == "Completed" %}selected{% endif %}>Completed</option>
+                </select>
+
+                <div class="row-actions" style="margin-top: 26px; gap: 14px;">
+                    <button type="submit" class="add-btn" style="margin-top: 0;">Save Changes</button>
+                    <a href="{{ url_for('tasks') }}" class="edit-btn" style="padding: 12px 20px; border-radius: 23px;">Cancel</a>
+                </div>
+
+            </form>
+        </section>
+    </main>
+</div>
+
+</body>
+</html>

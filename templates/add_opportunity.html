@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Opportunity | SalesCRM</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="layout">
+
+    <aside class="sidebar">
+        <h2>SalesCRM</h2>
+
+        <nav>
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('view_leads') }}">Leads</a>
+            <a href="{{ url_for('contacts') }}">Contacts</a>
+            <a href="{{ url_for('opportunities') }}" class="active">Opportunities</a>
+            <a href="{{ url_for('tasks') }}">Tasks</a>
+            <a href="{{ url_for('reports') }}">Reports</a>
+            {% if current_user.role == "Admin" %}
+                <a href="{{ url_for('view_users') }}">User Management</a>
+            {% endif %}
+        </nav>
+
+        <div class="sidebar-bottom">
+            SalesCRM Workspace
+        </div>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h1>Add New Opportunity</h1>
+                <p>Track deal value, stage progression, and projected close dates.</p>
+            </div>
+            <div class="topbar-actions">
+                <a href="{{ url_for('opportunities') }}" class="edit-btn" style="padding: 11px 18px; border-radius: 23px;">
+                    &larr; Back to Opportunities
+                </a>
+            </div>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="flash-message {{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endwith %}
+
+        <section class="table-section">
+
+            <div class="section-heading">
+                <h2>Deal Specifications</h2>
+                <span>Revenue Forecast</span>
+            </div>
+
+            <form action="{{ url_for('add_opportunity') }}" method="POST">
+
+                <label for="opp-name">Opportunity Name</label>
+                <input id="opp-name" type="text" name="name"
+                       placeholder="Example: Website Development Deal"
+                       required>
+
+                <label for="opp-company">Company</label>
+                <input id="opp-company" type="text" name="company"
+                       placeholder="Enter company name"
+                       required>
+
+                <label for="opp-amount">Deal Amount (₹)</label>
+                <input id="opp-amount" type="number" name="amount"
+                       placeholder="Enter deal amount"
+                       min="0" step="0.01" required>
+
+                <label for="opp-stage">Sales Stage</label>
+                <select id="opp-stage" name="stage" required>
+                    <option value="Prospecting">Prospecting</option>
+                    <option value="Qualification">Qualification</option>
+                    <option value="Proposal">Proposal</option>
+                    <option value="Negotiation">Negotiation</option>
+                    <option value="Closed Won">Closed Won</option>
+                    <option value="Closed Lost">Closed Lost</option>
+                </select>
+
+                <label for="opp-close-date">Expected Close Date</label>
+                <input id="opp-close-date" type="date" name="close_date" required>
+
+                <div class="row-actions" style="margin-top: 26px; gap: 14px;">
+                    <button type="submit" class="add-btn" style="margin-top: 0;">
+                        Save Opportunity
+                    </button>
+
+                    <a href="{{ url_for('opportunities') }}" class="edit-btn" style="padding: 12px 20px; border-radius: 23px;">
+                        Cancel
+                    </a>
+                </div>
+
+            </form>
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>

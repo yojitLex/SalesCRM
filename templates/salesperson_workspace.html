@@ -1,0 +1,85 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Salesperson Workspace | SalesCRM</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="layout">
+    <aside class="sidebar">
+        <h2>SalesCRM</h2>
+        <nav>
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('view_leads') }}">Leads</a>
+            <a href="{{ url_for('contacts') }}">Contacts</a>
+            <a href="{{ url_for('opportunities') }}">Opportunities</a>
+            <a href="{{ url_for('tasks') }}">Tasks</a>
+            <a href="{{ url_for('reports') }}">Reports</a>
+            {% if current_user.role == "Admin" %}
+                <a href="{{ url_for('view_users') }}">User Management</a>
+            {% endif %}
+        </nav>
+        <div class="sidebar-bottom">
+            Python CRM Project
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="topbar">
+            <div>
+                <h1>{{ salesperson.username }}'s Workspace</h1>
+                <p>View assigned leads and track sales activity.</p>
+            </div>
+            <a href="{{ url_for('view_users') }}" class="add-btn">
+                Back to User Management
+            </a>
+        </header>
+
+        <section class="table-section">
+            <div class="section-heading">
+                <h2>Assigned Leads</h2>
+                <span>{{ leads|length }} leads</span>
+            </div>
+
+            {% if leads %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Customer</th>
+                        <th>Email</th>
+                        <th>Company</th>
+                        <th>Phone</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for lead in leads %}
+                    <tr>
+                        <td>{{ lead.name }}</td>
+                        <td>{{ lead.email }}</td>
+                        <td>{{ lead.company }}</td>
+                        <td>{{ lead.phone }}</td>
+                        <td>{{ lead.status }}</td>
+                        <td>
+                           <a href="{{ url_for('lead_followup_history', lead_id=lead._id) }}"
+   class="edit-btn">
+    Follow-up History
+</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+                <p>No leads are currently assigned to this salesperson.</p>
+            {% endif %}
+        </section>
+    </main>
+</div>
+</body>
+</html>

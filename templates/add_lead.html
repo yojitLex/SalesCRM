@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add New Lead | SalesCRM</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+<div class="layout">
+
+    <aside class="sidebar">
+        <h2>SalesCRM</h2>
+
+        <nav>
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('view_leads') }}" class="active">Leads</a>
+            <a href="{{ url_for('contacts') }}">Contacts</a>
+            <a href="{{ url_for('opportunities') }}">Opportunities</a>
+            <a href="{{ url_for('tasks') }}">Tasks</a>
+            <a href="{{ url_for('reports') }}">Reports</a>
+            {% if current_user.role == "Admin" %}
+                <a href="{{ url_for('view_users') }}">User Management</a>
+            {% endif %}
+        </nav>
+
+        <div class="sidebar-bottom">
+            SalesCRM Workspace
+        </div>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h1>Add New Lead</h1>
+                <p>Capture inbound or outbound prospect details and schedule follow-ups.</p>
+            </div>
+
+            <div class="topbar-actions">
+                <a href="/" class="add-btn">Back to Dashboard</a>
+            </div>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="flash-message {{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endwith %}
+
+        <section class="table-section">
+
+            <div class="section-heading">
+                <h2>Lead &amp; Follow-Up Details</h2>
+                <span>Pipeline Entry</span>
+            </div>
+
+            <form action="/add-lead" method="POST">
+
+                <label for="lead-name">Customer Name</label>
+                <input id="lead-name" type="text" name="name"
+                       placeholder="Enter customer name" required>
+
+                <label for="lead-email">Email Address</label>
+                <input id="lead-email" type="email" name="email"
+                       placeholder="Enter email address" required>
+
+                <label for="lead-phone">Phone Number</label>
+                <input id="lead-phone" type="text" name="phone"
+                       placeholder="Enter phone number" required>
+
+                <label for="lead-company">Company</label>
+                <input id="lead-company" type="text" name="company"
+                       placeholder="Enter company name" required>
+
+                {% if current_user.role == "Admin" %}
+                    <label for="lead-assigned-to">Assign to Salesperson</label>
+
+                    <select id="lead-assigned-to" name="assigned_to" required>
+                        <option value="">Select Salesperson</option>
+
+                        {% for salesperson in salespeople %}
+                            <option value="{{ salesperson._id }}">
+                                {{ salesperson.username }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                {% endif %}
+
+                <label for="lead-status">Lead Status</label>
+
+                <select id="lead-status" name="status" required>
+                    <option value="New">New</option>
+                    <option value="Contacted">Contacted</option>
+                    <option value="Qualified">Qualified</option>
+                    <option value="Converted">Converted</option>
+                    <option value="Lost">Lost</option>
+                </select>
+
+                <label for="lead-followup-date">Next Follow-up Date (Optional)</label>
+                <input id="lead-followup-date" type="date" name="next_followup_date">
+
+                <label for="lead-followup-time">Next Follow-up Time (Optional)</label>
+                <input id="lead-followup-time" type="time" name="next_followup_time">
+
+                <div class="row-actions" style="margin-top: 26px; gap: 14px;">
+                    <button type="submit" class="add-btn" style="margin-top: 0;">
+                        Save Lead
+                    </button>
+
+                    <a href="/" class="edit-btn" style="padding: 12px 20px; border-radius: 23px;">
+                        Cancel
+                    </a>
+                </div>
+
+            </form>
+
+        </section>
+
+    </main>
+
+</div>
+</body>
+</html>

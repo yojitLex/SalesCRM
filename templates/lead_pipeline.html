@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#070816">
+    <title>Lead Pipeline | SalesCRM</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="layout">
+
+    <aside class="sidebar">
+        <h2>SalesCRM</h2>
+
+        <nav>
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('view_leads') }}">Leads</a>
+            <a class="active" href="{{ url_for('lead_pipeline') }}">Lead Pipeline</a>
+            <a href="{{ url_for('contacts') }}">Contacts</a>
+            <a href="{{ url_for('opportunities') }}">Opportunities</a>
+            <a href="{{ url_for('tasks') }}">Tasks</a>
+            <a href="{{ url_for('reports') }}">Reports</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            Python CRM Project
+        </div>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h1>Lead Pipeline</h1>
+                <p>Track your leads through every stage of the sales process.</p>
+            </div>
+
+            <a href="{{ url_for('view_leads') }}" class="add-btn">
+                Back to Leads
+            </a>
+        </header>
+
+        <div class="board">
+
+            {% for status in pipeline_statuses %}
+
+            <div class="column col-{{ status|lower|replace(' ', '-') }}">
+
+                <div class="column-head">
+                    <h3>{{ status }}</h3>
+                    <span class="count">{{ leads | selectattr('status', 'equalto', status) | list | length }}</span>
+                </div>
+
+                {% for lead in leads if lead.get('status', 'New') == status %}
+
+                <div class="lead-card">
+
+                    <strong>{{ lead.name }}</strong>
+                    <p>{{ lead.company }}</p>
+                    <small>{{ lead.email }}</small>
+
+                    <form method="POST"
+                          action="{{ url_for('update_lead_status', lead_id=lead._id) }}">
+
+                        <label>Change Status</label>
+
+                        <select name="status" onchange="this.form.submit()">
+                            {% for option in pipeline_statuses %}
+                                <option value="{{ option }}"
+                                    {% if lead.get('status', 'New') == option %}selected{% endif %}>
+                                    {{ option }}
+                                </option>
+                            {% endfor %}
+                        </select>
+
+                    </form>
+
+                    <a class="lead-link" href="{{ url_for('lead_followup_history', lead_id=lead._id) }}">
+                        Follow-up History
+                    </a>
+
+                </div>
+
+                {% else %}
+
+                <p class="empty-col">No leads in this stage.</p>
+
+                {% endfor %}
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    </main>
+
+</div>
+
+</body>
+</html>
